@@ -15,7 +15,7 @@ public class RefreshTokenRepository(LearnHubDbContext context)
 
     public async Task<RefreshToken?> GetByIdAsync(Guid id)
     {
-        return await context.RefreshTokens.FindAsync(id);
+        return await context.RefreshTokens.FirstOrDefaultAsync(r => r.Id == id);
     }
 
     public IQueryable<RefreshToken> GetAllAsync()
@@ -26,12 +26,6 @@ public class RefreshTokenRepository(LearnHubDbContext context)
     public Task UpdateAsync(RefreshToken refreshToken)
     {
         context.RefreshTokens.Update(refreshToken);
-        return Task.CompletedTask;
-    }
-
-    public Task DeleteAsync(RefreshToken refreshToken)
-    {
-        context.RefreshTokens.Remove(refreshToken);
         return Task.CompletedTask;
     }
 }

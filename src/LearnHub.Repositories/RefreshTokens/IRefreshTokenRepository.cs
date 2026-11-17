@@ -11,6 +11,4 @@ public interface IRefreshTokenRepository
     IQueryable<RefreshToken> GetAllAsync();
 
     Task UpdateAsync(RefreshToken refreshToken);
-
-    Task DeleteAsync(RefreshToken refreshToken);
 }

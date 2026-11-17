@@ -13,7 +13,7 @@ public class UserRepository(LearnHubDbContext context) : IUserRepository, IScope
 
     public async Task<User?> GetByIdAsync(Guid id)
     {
-        return await context.Users.FindAsync(id);
+        return await context.Users.FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public async Task AddAsync(User user)
@@ -24,12 +24,6 @@ public class UserRepository(LearnHubDbContext context) : IUserRepository, IScope
     public Task UpdateAsync(User user)
     {
         context.Users.Update(user);
-        return Task.CompletedTask;
-    }
-
-    public Task DeleteAsync(User user)
-    {
-        context.Users.Remove(user);
         return Task.CompletedTask;
     }
 }

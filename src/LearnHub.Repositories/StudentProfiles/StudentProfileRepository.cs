@@ -15,7 +15,7 @@ public class StudentProfileRepository(LearnHubDbContext context)
 
     public async Task<StudentProfile?> GetByIdAsync(Guid id)
     {
-        return await context.StudentProfiles.FindAsync(id);
+        return await context.StudentProfiles.FirstOrDefaultAsync(s => s.UserId == id);
     }
 
     public async Task AddAsync(StudentProfile profile)
