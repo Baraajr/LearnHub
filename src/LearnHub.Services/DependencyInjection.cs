@@ -2,7 +2,7 @@ using System.Text;
 using LearnHub.Data.Context;
 using LearnHub.Data.Entities;
 using LearnHub.Repositories;
-using LearnHub.Services.Auth;
+using LearnHub.Services.AuthService;
 using LearnHub.Services.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

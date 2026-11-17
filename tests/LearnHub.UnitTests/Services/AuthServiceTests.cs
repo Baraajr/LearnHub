@@ -6,13 +6,12 @@ using LearnHub.Repositories.InstructorProfiles;
 using LearnHub.Repositories.StudentProfiles;
 using LearnHub.Repositories.UnitOfWorkRepo;
 using LearnHub.Repositories.Users;
-using LearnHub.Services.Auth;
-using LearnHub.Services.Auth.DTOs;
+using LearnHub.Services.AuthService;
+using LearnHub.Services.AuthService.DTOs;
 using LearnHub.Services.Exceptions;
-using LearnHub.Services.Instructors;
+using LearnHub.Services.InstructorService;
 using LearnHub.Services.Options;
-using LearnHub.Services.Students;
-using LearnHub.Services.Tokens;
+using LearnHub.Services.StudentService;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -78,8 +77,8 @@ public class AuthServiceTests
         _unitOfWork.Setup(x => x.SaveChangesAsync()).ReturnsAsync(1);
 
         _unitOfWork
-            .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponseDto?>>>()))
-            .Returns((Func<Task<AuthResponseDto?>> operation) => operation());
+            .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponse?>>>()))
+            .Returns((Func<Task<AuthResponse?>> operation) => operation());
         _tokenService.Setup(x => x.GenerateRefreshToken()).Returns("plain-refresh-token");
 
         _tokenService
@@ -127,7 +126,7 @@ public class AuthServiceTests
             .Callback<RefreshToken>(token => createdToken = token)
             .Returns(Task.CompletedTask);
 
-        var request = new RegisterDto
+        var request = new RegisterInput
         {
             UserName = " Baraa ",
             Email = " BARAA@GMAIL.COM ",
@@ -198,7 +197,7 @@ public class AuthServiceTests
             .Callback<InstructorProfile>(profile => createdProfile = profile)
             .Returns(Task.CompletedTask);
 
-        var request = new RegisterDto
+        var request = new RegisterInput
         {
             UserName = "Instructor",
             Email = "instructor@gmail.com",
@@ -231,7 +230,7 @@ public class AuthServiceTests
     [InlineData(UserRole.SUPERADMIN)]
     public async Task RegisterAsync_RestrictedRole_ThrowsValidationException(UserRole role)
     {
-        var request = new RegisterDto
+        var request = new RegisterInput
         {
             UserName = "Admin",
             Email = "admin@gmail.com",
@@ -248,7 +247,7 @@ public class AuthServiceTests
         _userManager.Verify(x => x.CreateAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
 
         _unitOfWork.Verify(
-            x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponseDto>>>()),
+            x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponse>>>()),
             Times.Never
         );
     }
@@ -260,7 +259,7 @@ public class AuthServiceTests
 
         _userManager.Setup(x => x.FindByEmailAsync("baraa@gmail.com")).ReturnsAsync(existingUser);
 
-        var request = new RegisterDto
+        var request = new RegisterInput
         {
             UserName = "Baraa",
             Email = "BARAA@GMAIL.COM",
@@ -279,10 +278,10 @@ public class AuthServiceTests
         _userManager.Setup(x => x.FindByEmailAsync("baraa@gmail.com")).ReturnsAsync((User?)null);
 
         _unitOfWork
-            .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponseDto>>>()))
+            .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponse>>>()))
             .ThrowsAsync(new Exception("Database error"));
 
-        var request = new RegisterDto
+        var request = new RegisterInput
         {
             UserName = "Baraa",
             Email = "baraa@gmail.com",
@@ -321,7 +320,7 @@ public class AuthServiceTests
 
         // Act
         var result = await _sut.LoginAsync(
-            new LoginDto { Email = "baraa@gmail.com", Password = "password123" }
+            new LoginInput { Email = "baraa@gmail.com", Password = "password123" }
         );
 
         // Assert
@@ -345,7 +344,9 @@ public class AuthServiceTests
 
         // Act & Assert
         await Assert.ThrowsAsync<UnauthorizedException>(() =>
-            _sut.LoginAsync(new LoginDto { Email = "unknown@gmail.com", Password = "password123" })
+            _sut.LoginAsync(
+                new LoginInput { Email = "unknown@gmail.com", Password = "password123" }
+            )
         );
 
         _userManager.Verify(
@@ -375,7 +376,9 @@ public class AuthServiceTests
 
         // Act & Assert
         await Assert.ThrowsAsync<UnauthorizedException>(() =>
-            _sut.LoginAsync(new LoginDto { Email = "baraa@gmail.com", Password = "wrong-password" })
+            _sut.LoginAsync(
+                new LoginInput { Email = "baraa@gmail.com", Password = "wrong-password" }
+            )
         );
 
         _tokenService.Verify(x => x.GenerateRefreshToken(), Times.Never);
@@ -398,7 +401,7 @@ public class AuthServiceTests
 
         // Act & Assert
         await Assert.ThrowsAsync<UnauthorizedException>(() =>
-            _sut.LoginAsync(new LoginDto { Email = "baraa@gmail.com", Password = "password123" })
+            _sut.LoginAsync(new LoginInput { Email = "baraa@gmail.com", Password = "password123" })
         );
 
         _userManager.Verify(
@@ -429,7 +432,7 @@ public class AuthServiceTests
 
         // Act
         await _sut.LoginAsync(
-            new LoginDto { Email = " BARAA@GMAIL.COM ", Password = "password123" }
+            new LoginInput { Email = " BARAA@GMAIL.COM ", Password = "password123" }
         );
 
         // Assert
@@ -457,7 +460,7 @@ public class AuthServiceTests
 
         // Act & Assert
         await Assert.ThrowsAsync<Exception>(() =>
-            _sut.LoginAsync(new LoginDto { Email = "baraa@gmail.com", Password = "password123" })
+            _sut.LoginAsync(new LoginInput { Email = "baraa@gmail.com", Password = "password123" })
         );
     }
 
@@ -535,7 +538,7 @@ public class AuthServiceTests
         _userRepository.Verify(x => x.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
 
         _unitOfWork.Verify(
-            x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponseDto?>>>()),
+            x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponse?>>>()),
             Times.Never
         );
     }
@@ -645,7 +648,7 @@ public class AuthServiceTests
             .ReturnsAsync(new User { Id = token.UserId, IsActive = true });
 
         _unitOfWork
-            .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponseDto?>>>()))
+            .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponse?>>>()))
             .ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert

@@ -1,6 +1,6 @@
 using LearnHub.Data.Enums;
-using LearnHub.Services.Admins;
-using LearnHub.Services.Admins.DTOs;
+using LearnHub.Services.AdminService;
+using LearnHub.Services.AdminService.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +26,7 @@ public class AdminsController(IAdminService adminService) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateAdminDto dto)
+    public async Task<IActionResult> Create(CreateAdminInput dto)
     {
         var admin = await adminService.CreateAsync(dto);
         return CreatedAtAction(nameof(GetById), new { id = admin.Id }, admin);

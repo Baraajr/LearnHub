@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using LearnHub.Data.Enums;
-using LearnHub.Services.Instructors;
-using LearnHub.Services.Instructors.DTOs;
-using LearnHub.Services.Students.DTOs;
+using LearnHub.Services.InstructorService;
+using LearnHub.Services.InstructorService.DTOs;
+using LearnHub.Services.StudentService.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -34,7 +34,7 @@ public class InstructorsController(IInstructorsService instructorsService) : Con
 
     [HttpPatch("{id:guid}")]
     [Authorize(Roles = AdminRoles)]
-    public async Task<IActionResult> UpdateRole(Guid id, ChangeRoleDto dto)
+    public async Task<IActionResult> UpdateRole(Guid id, ChangeRoleInput dto)
     {
         await instructorsService.UpdateRoleAsync(GetCurrentUserId(), id, dto.Role);
         return NoContent();
@@ -42,7 +42,10 @@ public class InstructorsController(IInstructorsService instructorsService) : Con
 
     [HttpPatch("{id:guid}/status")]
     [Authorize(Roles = AdminRoles)]
-    public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateInstructorStatusDto dto)
+    public async Task<IActionResult> UpdateStatus(
+        Guid id,
+        [FromBody] UpdateInstructorStatusInput dto
+    )
     {
         await instructorsService.UpdateStatusAsync(GetCurrentUserId(), id, dto);
         return NoContent();

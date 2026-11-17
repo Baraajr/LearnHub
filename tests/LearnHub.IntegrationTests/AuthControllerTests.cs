@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using LearnHub.Data.Enums;
-using LearnHub.Services.Auth.DTOs;
+using LearnHub.Services.AuthService.DTOs;
 
 namespace LearnHub.IntegrationTests;
 
@@ -27,11 +27,11 @@ public class AuthControllerTests : IClassFixture<CustomWebApplicationFactory>
         );
     }
 
-    private static RegisterDto RegisterRequest(string? email = null)
+    private static RegisterInput RegisterRequest(string? email = null)
     {
         var id = Guid.NewGuid().ToString("N");
 
-        return new RegisterDto
+        return new RegisterInput
         {
             UserName = $"TestStudent_{id}",
             Email = email ?? $"student_{id}@test.com",

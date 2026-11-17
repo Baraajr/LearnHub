@@ -1,7 +1,7 @@
 using LearnHub.Data.Entities;
 using LearnHub.Data.Enums;
-using LearnHub.Services.Students;
-using LearnHub.Services.Students.DTOs;
+using LearnHub.Services.StudentService;
+using LearnHub.Services.StudentService.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,7 +23,7 @@ public class StudentsController(IStudentsService studentsService) : ControllerBa
 
     [Authorize(Roles = AdminRoles)]
     [HttpPatch("{id:guid}")]
-    public async Task<IActionResult> UpdateRole(Guid id, ChangeRoleDto dto)
+    public async Task<IActionResult> UpdateRole(Guid id, ChangeRoleInput dto)
     {
         if (HttpContext.Items["User"] is not User user)
             return Unauthorized();

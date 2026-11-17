@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using LearnHub.Data.Entities;
-using LearnHub.Services.Auth;
-using LearnHub.Services.Auth.DTOs;
+using LearnHub.Services.AuthService;
+using LearnHub.Services.AuthService.DTOs;
 using LearnHub.Services.Exceptions;
 using LearnHub.Services.Options; // Ensure this points to your options namespace
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +23,7 @@ public class AuthController(
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterDto request)
+    public async Task<IActionResult> Register(RegisterInput request)
     {
         if (User.Identity?.IsAuthenticated == true)
             throw new ForbiddenException("You are already logged in.");
@@ -46,7 +46,7 @@ public class AuthController(
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginDto request)
+    public async Task<IActionResult> Login(LoginInput request)
     {
         var result = await _authService.LoginAsync(request);
 
@@ -155,9 +155,9 @@ public class AuthController(
         Response.Cookies.Delete("refreshToken", CreateCookieOptions("/api/auth"));
     }
 
-    private static UserResponseDto MapToDto(User user)
+    private static UserResponse MapToDto(User user)
     {
-        return new UserResponseDto
+        return new UserResponse
         {
             Id = user.Id,
             UserName = user.UserName ?? throw new InvalidOperationException("UserName is missing."),
