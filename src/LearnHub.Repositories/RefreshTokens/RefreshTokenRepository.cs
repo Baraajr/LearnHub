@@ -11,6 +11,7 @@ public class RefreshTokenRepository(LearnHubDbContext context)
     public async Task AddAsync(RefreshToken refreshToken)
     {
         await context.RefreshTokens.AddAsync(refreshToken);
+        await context.SaveChangesAsync();
     }
 
     public async Task<RefreshToken?> GetByIdAsync(Guid id)
@@ -23,9 +24,17 @@ public class RefreshTokenRepository(LearnHubDbContext context)
         return context.RefreshTokens.AsNoTracking();
     }
 
-    public Task UpdateAsync(RefreshToken refreshToken)
+    public Task<int> UpdateAsync(RefreshToken refreshToken)
     {
-        context.RefreshTokens.Update(refreshToken);
-        return Task.CompletedTask;
+        return context
+            .RefreshTokens.Where(t => t.Id == refreshToken.Id)
+            .ExecuteUpdateAsync(setters =>
+                setters
+                    .SetProperty(t => t.TokenHash, refreshToken.TokenHash)
+                    .SetProperty(t => t.ExpiresAt, refreshToken.ExpiresAt)
+                    .SetProperty(t => t.RevokedAt, refreshToken.RevokedAt)
+                    .SetProperty(t => t.UpdatedAt, refreshToken.UpdatedAt)
+                    .SetProperty(t => t.UpdatedBy, refreshToken.UpdatedBy)
+            );
     }
 }

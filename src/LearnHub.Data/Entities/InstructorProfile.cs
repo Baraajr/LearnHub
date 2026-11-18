@@ -24,6 +24,11 @@ public class InstructorProfile : ITrackable
     public User User { get; set; } = null!;
 
     public User? Reviewer { get; set; }
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
+
+    public string? DeletedBy { get; set; }
 
     public ICollection<InstructorVerificationHistory> VerificationHistory { get; set; } =
         new List<InstructorVerificationHistory>();

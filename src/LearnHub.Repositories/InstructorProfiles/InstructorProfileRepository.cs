@@ -21,17 +21,33 @@ public class InstructorProfileRepository(LearnHubDbContext context)
     public async Task AddAsync(InstructorProfile profile)
     {
         await context.InstructorProfiles.AddAsync(profile);
+        await context.SaveChangesAsync();
     }
 
-    public Task UpdateAsync(InstructorProfile profile)
+    public Task<int> UpdateAsync(InstructorProfile profile)
     {
-        context.InstructorProfiles.Update(profile);
-        return Task.CompletedTask;
+        return context
+            .InstructorProfiles.Where(p => p.UserId == profile.UserId)
+            .ExecuteUpdateAsync(setters =>
+                setters
+                    .SetProperty(p => p.VerificationStatus, profile.VerificationStatus)
+                    .SetProperty(p => p.ReviewedBy, profile.ReviewedBy)
+                    .SetProperty(p => p.ReviewedAt, profile.ReviewedAt)
+                    .SetProperty(p => p.RejectionReason, profile.RejectionReason)
+                    .SetProperty(p => p.UpdatedAt, profile.UpdatedAt)
+                    .SetProperty(p => p.UpdatedBy, profile.UpdatedBy)
+            );
     }
 
-    public Task DeleteAsync(InstructorProfile profile)
+    public Task<int> DeleteAsync(InstructorProfile profile)
     {
-        context.InstructorProfiles.Remove(profile);
-        return Task.CompletedTask;
+        return context
+            .InstructorProfiles.Where(p => p.UserId == profile.UserId && !p.IsDeleted)
+            .ExecuteUpdateAsync(setters =>
+                setters
+                    .SetProperty(p => p.IsDeleted, true)
+                    .SetProperty(p => p.DeletedAt, DateTime.UtcNow)
+                    .SetProperty(p => p.DeletedBy, profile.DeletedBy)
+            );
     }
 }

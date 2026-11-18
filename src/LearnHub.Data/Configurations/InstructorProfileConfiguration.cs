@@ -19,6 +19,10 @@ public class InstructorProfileConfiguration : IEntityTypeConfiguration<Instructo
             .HasSentinel(InstructorVerificationStatus.PENDING)
             .IsRequired();
 
+        builder.Property(sp => sp.IsDeleted).HasDefaultValue(false);
+        builder.Property(sp => sp.DeletedAt).IsRequired(false);
+        builder.Property(sp => sp.DeletedBy).IsRequired(false);
+
         builder.Property(ip => ip.RejectionReason).HasMaxLength(500).IsRequired(false);
 
         builder.Property(ip => ip.CreatedAt).IsRequired();

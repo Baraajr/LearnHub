@@ -87,9 +87,9 @@ public class TokenService(
             return false;
 
         refreshToken.RevokedAt = DateTime.UtcNow;
-        await refreshTokenRepository.UpdateAsync(refreshToken);
+        var affected = await refreshTokenRepository.UpdateAsync(refreshToken);
 
-        return true;
+        return affected > 0;
     }
 
     public async Task RevokeAllRefreshTokensAsync(Guid userId)
@@ -99,10 +99,13 @@ public class TokenService(
             .Where(rt => rt.UserId == userId && rt.RevokedAt == null)
             .ToListAsync();
 
+        var now = DateTime.UtcNow;
+
         foreach (var token in activeTokens)
         {
-            token.RevokedAt = DateTime.UtcNow;
-            await refreshTokenRepository.UpdateAsync(token);
+            token.RevokedAt = now;
         }
+        foreach (var token in activeTokens)
+            await refreshTokenRepository.UpdateAsync(token);
     }
 }

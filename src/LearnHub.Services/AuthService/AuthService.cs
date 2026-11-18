@@ -78,8 +78,6 @@ public class AuthService(
                 }
             );
 
-            await unitOfWork.SaveChangesAsync();
-
             return new AuthResponse { AccessToken = null!, RefreshToken = null! };
         });
     }
@@ -131,7 +129,6 @@ public class AuthService(
         {
             // Revoke the refresh token if the user's eligibility has been revoked.
             await tokenService.TryRevokeRefreshTokenAsync(storedToken.Id);
-            await unitOfWork.SaveChangesAsync();
             throw;
         }
 
@@ -159,7 +156,6 @@ public class AuthService(
         if (!revoked)
             return false;
 
-        await unitOfWork.SaveChangesAsync();
         return true;
     }
 
@@ -175,8 +171,7 @@ public class AuthService(
             user.TokenVersion++;
 
             await tokenService.RevokeAllRefreshTokensAsync(userId);
-            await unitOfWork.SaveChangesAsync();
-
+            await userRepository.UpdateAsync(user);
             return true;
         });
     }
@@ -207,8 +202,6 @@ public class AuthService(
                 ExpiresAt = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenLifetimeDays),
             }
         );
-
-        await unitOfWork.SaveChangesAsync();
 
         return new AuthResponse
         {

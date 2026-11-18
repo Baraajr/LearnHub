@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Moq;
 
-namespace LearnHub.UnitTests.Services.Auth;
+namespace LearnHub.UnitTests.Services;
 
 public class AuthServiceTests
 {
@@ -73,8 +73,6 @@ public class AuthServiceTests
         _unitOfWork
             .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<bool>>>()))
             .Returns((Func<Task<bool>> operation) => operation());
-
-        _unitOfWork.Setup(x => x.SaveChangesAsync()).ReturnsAsync(1);
 
         _unitOfWork
             .Setup(x => x.ExecuteInTransactionAsync(It.IsAny<Func<Task<AuthResponse?>>>()))
@@ -333,7 +331,6 @@ public class AuthServiceTests
         Assert.Equal("hashed-refresh-token", createdToken.TokenHash);
 
         _tokenService.Verify(x => x.GenerateAccessToken(user), Times.Once);
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
@@ -355,7 +352,6 @@ public class AuthServiceTests
         );
 
         _tokenService.Verify(x => x.GenerateRefreshToken(), Times.Never);
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -382,7 +378,6 @@ public class AuthServiceTests
         );
 
         _tokenService.Verify(x => x.GenerateRefreshToken(), Times.Never);
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -410,7 +405,6 @@ public class AuthServiceTests
         );
 
         _tokenService.Verify(x => x.GenerateRefreshToken(), Times.Never);
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -440,7 +434,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task LoginAsync_SaveChangesFails_ThrowsException()
+    public async Task LoginAsync_AddRefreshTokenFails_ThrowsException()
     {
         // Arrange
         var user = new User
@@ -456,7 +450,9 @@ public class AuthServiceTests
 
         _userManager.Setup(x => x.CheckPasswordAsync(user, "password123")).ReturnsAsync(true);
 
-        _unitOfWork.Setup(x => x.SaveChangesAsync()).ThrowsAsync(new Exception("Database error"));
+        _tokenService
+            .Setup(x => x.CreateRefreshTokenAsync(It.IsAny<RefreshToken>()))
+            .ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
         await Assert.ThrowsAsync<Exception>(() =>
@@ -519,8 +515,6 @@ public class AuthServiceTests
         Assert.True(newToken.ExpiresAt > DateTime.UtcNow);
 
         _tokenService.Verify(x => x.TryRevokeRefreshTokenAsync(storedToken.Id), Times.Once);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
@@ -631,8 +625,6 @@ public class AuthServiceTests
         await Assert.ThrowsAsync<UnauthorizedException>(() => _sut.RefreshAsync("old-token"));
 
         _tokenService.Verify(x => x.CreateRefreshTokenAsync(It.IsAny<RefreshToken>()), Times.Never);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -672,8 +664,6 @@ public class AuthServiceTests
         Assert.True(result);
 
         _tokenService.Verify(x => x.TryRevokeRefreshTokenAsync(token.Id), Times.Once);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
@@ -691,8 +681,6 @@ public class AuthServiceTests
 
         // Assert
         Assert.False(result);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -728,21 +716,19 @@ public class AuthServiceTests
 
         // Assert
         Assert.False(result);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
-    public async Task LogoutAsync_SaveChangesFails_ThrowsException()
+    public async Task LogoutAsync_RevokeRefreshTokenFails_ThrowsException()
     {
         // Arrange
         var token = CreateValidRefreshToken();
 
         SetupRefreshTokenLookup(token);
 
-        _tokenService.Setup(x => x.TryRevokeRefreshTokenAsync(token.Id)).ReturnsAsync(true);
-
-        _unitOfWork.Setup(x => x.SaveChangesAsync()).ThrowsAsync(new Exception("Database error"));
+        _tokenService
+            .Setup(x => x.TryRevokeRefreshTokenAsync(token.Id))
+            .ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
         await Assert.ThrowsAsync<Exception>(() => _sut.LogoutAsync("old-token"));
@@ -763,8 +749,6 @@ public class AuthServiceTests
         Assert.Equal(1, user.TokenVersion);
 
         _tokenService.Verify(x => x.RevokeAllRefreshTokensAsync(userId), Times.Once);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
@@ -779,8 +763,6 @@ public class AuthServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => _sut.LogoutAllAsync(userId));
 
         _tokenService.Verify(x => x.RevokeAllRefreshTokensAsync(It.IsAny<Guid>()), Times.Never);
-
-        _unitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -798,7 +780,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task LogoutAllAsync_SaveChangesFails_ThrowsException()
+    public async Task LogoutAllAsync_RevokeRefreshTokensFails_ThrowsException()
     {
         // Arrange
         var userId = Guid.NewGuid();
@@ -807,7 +789,9 @@ public class AuthServiceTests
             .Setup(x => x.GetByIdAsync(userId))
             .ReturnsAsync(new User { Id = userId, TokenVersion = 0 });
 
-        _unitOfWork.Setup(x => x.SaveChangesAsync()).ThrowsAsync(new Exception("Database error"));
+        _tokenService
+            .Setup(x => x.RevokeAllRefreshTokensAsync(userId))
+            .ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
         await Assert.ThrowsAsync<Exception>(() => _sut.LogoutAllAsync(userId));

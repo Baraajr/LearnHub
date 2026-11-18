@@ -58,7 +58,6 @@ public class UsersService(
         user.TokenVersion++;
 
         await userRepo.UpdateAsync(user);
-        await unitOfWork.SaveChangesAsync();
 
         return user;
     }
@@ -94,7 +93,6 @@ public class UsersService(
             user.TokenVersion++;
 
             await userRepo.UpdateAsync(user);
-            await unitOfWork.SaveChangesAsync();
 
             return true;
         });
@@ -141,13 +139,25 @@ public class UsersService(
     {
         if (newRole == UserRole.STUDENT)
         {
-            await studentRepo.AddAsync(new StudentProfile { UserId = userId });
+            var profile = await studentRepo.GetByIdAsync(userId);
+
+            if (profile is null)
+            {
+                await studentRepo.AddAsync(new StudentProfile { UserId = userId });
+                return;
+            }
+
+            profile.IsDeleted = false;
+            profile.DeletedAt = null;
+            profile.DeletedBy = null;
+
+            await studentRepo.UpdateAsync(profile);
         }
         else if (newRole == UserRole.INSTRUCTOR)
         {
-            var instructorProfile = await instructorRepo.GetByIdAsync(userId);
+            var profile = await instructorRepo.GetByIdAsync(userId);
 
-            if (instructorProfile is null)
+            if (profile is null)
             {
                 await instructorRepo.AddAsync(
                     new InstructorProfile
@@ -156,17 +166,20 @@ public class UsersService(
                         VerificationStatus = InstructorVerificationStatus.PENDING,
                     }
                 );
-            }
-            else
-            {
-                instructorProfile.VerificationStatus = InstructorVerificationStatus.PENDING;
 
-                instructorProfile.ReviewedBy = null;
-                instructorProfile.ReviewedAt = null;
-                instructorProfile.RejectionReason = null;
-
-                await instructorRepo.UpdateAsync(instructorProfile);
+                return;
             }
+
+            profile.IsDeleted = false;
+            profile.DeletedAt = null;
+            profile.DeletedBy = null;
+
+            profile.VerificationStatus = InstructorVerificationStatus.PENDING;
+            profile.ReviewedBy = null;
+            profile.ReviewedAt = null;
+            profile.RejectionReason = null;
+
+            await instructorRepo.UpdateAsync(profile);
         }
     }
 

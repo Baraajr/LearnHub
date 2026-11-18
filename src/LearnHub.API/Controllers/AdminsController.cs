@@ -39,10 +39,10 @@ public class AdminsController(IAdminService adminService) : ControllerBase
         return NoContent();
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    [HttpPatch("{id:guid}/deactivate")]
+    public async Task<IActionResult> Deactivate(Guid id)
     {
-        await adminService.DeleteAsync(id);
+        await adminService.DeactivateAsync(id);
         return NoContent();
     }
 }

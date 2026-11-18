@@ -11,6 +11,6 @@ public interface IAdminService
 
     Task<AdminResponse> CreateAsync(CreateAdminInput dto);
 
-    Task DeleteAsync(Guid id);
+    Task DeactivateAsync(Guid id);
     Task ActivateAsync(Guid id);
 }

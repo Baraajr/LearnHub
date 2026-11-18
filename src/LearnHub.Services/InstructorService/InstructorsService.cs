@@ -15,8 +15,7 @@ public class InstructorsService(
     IUserRepository userRepo,
     IInstructorProfileRepository instructorRepo,
     IInstructorVerificationHistoryRepository historyRepo,
-    IUsersService usersService,
-    IUnitOfWork unitOfWork
+    IUsersService usersService
 ) : IInstructorsService, IScopedService
 {
     public async Task<List<InstructorResponse>> GetAllAsync()
@@ -104,8 +103,6 @@ public class InstructorsService(
                 Reason = reason,
             }
         );
-
-        await unitOfWork.SaveChangesAsync();
     }
 
     public async Task EnsureCanLoginAsync(Guid userId)

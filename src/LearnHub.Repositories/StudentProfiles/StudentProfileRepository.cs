@@ -21,17 +21,29 @@ public class StudentProfileRepository(LearnHubDbContext context)
     public async Task AddAsync(StudentProfile profile)
     {
         await context.StudentProfiles.AddAsync(profile);
+        await context.SaveChangesAsync();
     }
 
-    public Task UpdateAsync(StudentProfile profile)
+    public Task<int> UpdateAsync(StudentProfile profile)
     {
-        context.StudentProfiles.Update(profile);
-        return Task.CompletedTask;
+        return context
+            .StudentProfiles.Where(p => p.UserId == profile.UserId)
+            .ExecuteUpdateAsync(setters =>
+                setters
+                    .SetProperty(p => p.UpdatedAt, profile.UpdatedAt)
+                    .SetProperty(p => p.UpdatedBy, profile.UpdatedBy)
+            );
     }
 
-    public Task DeleteAsync(StudentProfile profile)
+    public Task<int> DeleteAsync(StudentProfile profile)
     {
-        context.StudentProfiles.Remove(profile);
-        return Task.CompletedTask;
+        return context
+            .StudentProfiles.Where(p => p.UserId == profile.UserId && !p.IsDeleted)
+            .ExecuteUpdateAsync(setters =>
+                setters
+                    .SetProperty(p => p.IsDeleted, true)
+                    .SetProperty(p => p.DeletedAt, DateTime.UtcNow)
+                    .SetProperty(p => p.DeletedBy, profile.DeletedBy)
+            );
     }
 }

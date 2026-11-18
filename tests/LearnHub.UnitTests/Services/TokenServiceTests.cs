@@ -12,7 +12,7 @@ using MockQueryable;
 using MockQueryable.Moq;
 using Moq;
 
-namespace LearnHub.UnitTests.Services.Auth;
+namespace LearnHub.UnitTests.Services;
 
 public class TokenServiceTests
 {
@@ -161,6 +161,8 @@ public class TokenServiceTests
         _refreshTokenRepository
             .Setup(x => x.GetByIdAsync(refreshToken.Id))
             .ReturnsAsync(refreshToken);
+
+        _refreshTokenRepository.Setup(x => x.UpdateAsync(refreshToken)).ReturnsAsync(1);
 
         var result = await _sut.TryRevokeRefreshTokenAsync(refreshToken.Id);
 

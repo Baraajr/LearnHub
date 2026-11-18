@@ -9,6 +9,6 @@ public interface IInstructorProfileRepository
     Task<InstructorProfile?> GetByIdAsync(Guid id);
 
     Task AddAsync(InstructorProfile profile);
-    Task UpdateAsync(InstructorProfile profile);
-    Task DeleteAsync(InstructorProfile profile);
+    Task<int> UpdateAsync(InstructorProfile profile);
+    Task<int> DeleteAsync(InstructorProfile profile);
 }

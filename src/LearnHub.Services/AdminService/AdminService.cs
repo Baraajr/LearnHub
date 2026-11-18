@@ -8,9 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LearnHub.Services.AdminService;
 
-public class AdminService(IUserRepository userRepository, IUnitOfWork unitOfWork)
-    : IAdminService,
-        IScopedService
+public class AdminService(IUserRepository userRepository) : IAdminService, IScopedService
 {
     public async Task<IReadOnlyList<AdminResponse>> GetAllAsync()
     {
@@ -46,12 +44,11 @@ public class AdminService(IUserRepository userRepository, IUnitOfWork unitOfWork
         };
 
         await userRepository.AddAsync(admin);
-        await unitOfWork.SaveChangesAsync();
 
         return MapToDto(admin);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeactivateAsync(Guid id)
     {
         var admin = await GetAdminOrThrow(id);
 
@@ -67,7 +64,7 @@ public class AdminService(IUserRepository userRepository, IUnitOfWork unitOfWork
 
         admin.IsActive = false;
 
-        await unitOfWork.SaveChangesAsync();
+        await userRepository.UpdateAsync(admin);
     }
 
     public async Task ActivateAsync(Guid id)
@@ -79,7 +76,7 @@ public class AdminService(IUserRepository userRepository, IUnitOfWork unitOfWork
 
         admin.IsActive = true;
 
-        await unitOfWork.SaveChangesAsync();
+        await userRepository.UpdateAsync(admin);
     }
 
     private async Task<User> GetAdminOrThrow(Guid id)

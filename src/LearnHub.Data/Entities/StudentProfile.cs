@@ -9,6 +9,11 @@ public class StudentProfile : ITrackable
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
+
+    public string? DeletedBy { get; set; }
 
     public User User { get; set; } = null!;
     public string? CreatedBy { get; set; }

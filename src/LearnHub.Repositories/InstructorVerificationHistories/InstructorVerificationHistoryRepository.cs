@@ -11,6 +11,7 @@ public class InstructorVerificationHistoryRepository(LearnHubDbContext context)
     public async Task AddAsync(InstructorVerificationHistory history)
     {
         await context.InstructorVerificationHistories.AddAsync(history);
+        await context.SaveChangesAsync();
     }
 
     public IQueryable<InstructorVerificationHistory> GetAllAsync()
