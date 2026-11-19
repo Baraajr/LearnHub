@@ -6,6 +6,11 @@ public class StudentProfile : ITrackable
 {
     public Guid UserId { get; set; }
 
+    public string? University { get; set; }
+    public string? Major { get; set; }
+    public string? Bio { get; set; }
+    public decimal? GPA { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

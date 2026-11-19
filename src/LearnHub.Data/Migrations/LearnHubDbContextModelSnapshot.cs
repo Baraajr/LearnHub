@@ -40,7 +40,9 @@ namespace LearnHub.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
@@ -160,6 +162,10 @@ namespace LearnHub.Data.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Bio")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -172,8 +178,22 @@ namespace LearnHub.Data.Migrations
                     b.Property<string>("DeletedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("GPA")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Major")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("University")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -183,7 +203,10 @@ namespace LearnHub.Data.Migrations
 
                     b.HasKey("UserId");
 
-                    b.ToTable("StudentProfiles");
+                    b.ToTable("StudentProfiles", t =>
+                        {
+                            t.HasCheckConstraint("CK_StudentProfiles_GPA", "[GPA] IS NULL OR ([GPA] >= 0 AND [GPA] <= 4)");
+                        });
                 });
 
             modelBuilder.Entity("LearnHub.Data.Entities.User", b =>

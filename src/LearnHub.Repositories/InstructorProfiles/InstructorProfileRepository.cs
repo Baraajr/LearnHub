@@ -34,8 +34,6 @@ public class InstructorProfileRepository(LearnHubDbContext context)
                     .SetProperty(p => p.ReviewedBy, profile.ReviewedBy)
                     .SetProperty(p => p.ReviewedAt, profile.ReviewedAt)
                     .SetProperty(p => p.RejectionReason, profile.RejectionReason)
-                    .SetProperty(p => p.UpdatedAt, profile.UpdatedAt)
-                    .SetProperty(p => p.UpdatedBy, profile.UpdatedBy)
             );
     }
 

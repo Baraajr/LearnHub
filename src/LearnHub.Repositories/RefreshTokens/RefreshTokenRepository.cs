@@ -33,8 +33,6 @@ public class RefreshTokenRepository(LearnHubDbContext context)
                     .SetProperty(t => t.TokenHash, refreshToken.TokenHash)
                     .SetProperty(t => t.ExpiresAt, refreshToken.ExpiresAt)
                     .SetProperty(t => t.RevokedAt, refreshToken.RevokedAt)
-                    .SetProperty(t => t.UpdatedAt, refreshToken.UpdatedAt)
-                    .SetProperty(t => t.UpdatedBy, refreshToken.UpdatedBy)
             );
     }
 }

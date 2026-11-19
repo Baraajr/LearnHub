@@ -22,5 +22,19 @@ public class StudentProfileConfiguration : IEntityTypeConfiguration<StudentProfi
             .WithOne(u => u.StudentProfile)
             .HasForeignKey<StudentProfile>(sp => sp.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(sp => sp.University).HasMaxLength(150).IsRequired(false);
+
+        builder.Property(sp => sp.Major).HasMaxLength(150).IsRequired(false);
+
+        builder.Property(sp => sp.Bio).HasMaxLength(500).IsRequired(false);
+
+        builder.Property(sp => sp.GPA).HasPrecision(3, 2).IsRequired(false);
+
+        builder.ToTable(t =>
+            t.HasCheckConstraint(
+                "CK_StudentProfiles_GPA",
+                "[GPA] IS NULL OR ([GPA] >= 0 AND [GPA] <= 4)"
+            )
+        );
     }
 }

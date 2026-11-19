@@ -30,8 +30,10 @@ public class StudentProfileRepository(LearnHubDbContext context)
             .StudentProfiles.Where(p => p.UserId == profile.UserId)
             .ExecuteUpdateAsync(setters =>
                 setters
-                    .SetProperty(p => p.UpdatedAt, profile.UpdatedAt)
-                    .SetProperty(p => p.UpdatedBy, profile.UpdatedBy)
+                    .SetProperty(p => p.GPA, profile.GPA)
+                    .SetProperty(p => p.University, profile.University)
+                    .SetProperty(p => p.Bio, profile.Bio)
+                    .SetProperty(p => p.Major, profile.Major)
             );
     }
 

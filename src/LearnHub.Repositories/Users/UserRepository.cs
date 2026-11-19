@@ -42,8 +42,6 @@ public class UserRepository(LearnHubDbContext context) : IUserRepository, IScope
                     .SetProperty(u => u.Role, user.Role)
                     .SetProperty(u => u.IsActive, user.IsActive)
                     .SetProperty(u => u.TokenVersion, user.TokenVersion)
-                    .SetProperty(u => u.UpdatedAt, user.UpdatedAt)
-                    .SetProperty(u => u.UpdatedBy, user.UpdatedBy)
             );
     }
 }
