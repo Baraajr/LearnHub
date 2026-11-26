@@ -1,0 +1,106 @@
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="dashboardSidebar">
+    <div class="sidebar-brand">
+      <span>LearnHub</span>
+    </div>
+
+    <div class="sidebar-section-label">MENU</div>
+
+    <nav class="nav flex-column gap-2">
+      @for (item of navItems; track item.route) {
+        <a
+          class="nav-link sidebar-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          data-bs-dismiss="offcanvas"
+        >
+          <span class="nav-icon">{{ item.icon }}</span>
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <!-- Sidebar User Profile -->
+    @if (currentUser(); as user) {
+      <div class="sidebar-footer mt-auto">
+        <div class="user-avatar">
+          {{ user.userName.charAt(0).toUpperCase() }}
+        </div>
+
+        <div class="user-info">
+          <strong>{{ user.userName }}</strong>
+          <span>{{ user.role }}</span>
+        </div>
+      </div>
+    }
+  </aside>
+
+  <!-- Main -->
+  <div class="main-area">
+    <header class="navbar bg-white topbar px-4">
+      <!-- Mobile Sidebar Toggle -->
+      <button
+        class="sidebar-toggle d-lg-none"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#dashboardSidebar"
+        aria-controls="dashboardSidebar"
+        aria-label="Toggle sidebar"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <!-- Brand and Profile -->
+      <div class="d-flex align-items-center justify-content-between flex-grow-1">
+        <span class="fw-semibold">LearnHub</span>
+
+        <div class="dropdown">
+          <button
+            class="btn d-flex align-items-center gap-2 profile-button"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            @if (currentUser(); as user) {
+              <div class="d-flex align-items-center gap-2">
+                <div class="topbar-avatar">
+                  {{ user.userName.charAt(0).toUpperCase() }}
+                </div>
+
+                <div class="d-none d-md-flex flex-column">
+                  <strong>{{ user.userName }}</strong>
+                  <small class="text-secondary">{{ user.email }}</small>
+                </div>
+              </div>
+            }
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+            <li>
+              <a class="dropdown-item" routerLink="/dashboard"> My Profile </a>
+            </li>
+
+            <li>
+              <hr class="dropdown-divider" />
+            </li>
+
+            <li>
+              <button class="dropdown-item text-danger" type="button" (click)="onLogout()">
+                Logout
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

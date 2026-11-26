@@ -1,0 +1,109 @@
+<div class="mb-4">
+  <h2>Create account</h2>
+  <p class="text-secondary">Join LearnHub and start learning today.</p>
+</div>
+
+@if (errorMessage) {
+  <div class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+  </div>
+}
+
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+  <!-- Name -->
+  <div class="mb-3">
+    <label for="userName" class="form-label">Full name</label>
+    <input
+      id="userName"
+      type="text"
+      class="form-control"
+      formControlName="userName"
+      placeholder="Enter your userName"
+      [class.is-invalid]="
+        registerForm.controls.userName.touched && registerForm.controls.userName.invalid
+      "
+    />
+
+    @if (
+      registerForm.controls.userName.touched && registerForm.controls.userName.hasError('required')
+    ) {
+      <div class="invalid-feedback">Name is required.</div>
+    }
+    @if (
+      registerForm.controls.userName.touched && registerForm.controls.userName.hasError('minlength')
+    ) {
+      <div class="invalid-feedback">Name must be at least 3 characters.</div>
+    }
+  </div>
+
+  <!-- Email -->
+  <div class="mb-3">
+    <label for="email" class="form-label">Email address</label>
+    <input
+      id="email"
+      type="email"
+      class="form-control"
+      formControlName="email"
+      placeholder="Enter your email"
+      [class.is-invalid]="
+        registerForm.controls.email.touched && registerForm.controls.email.invalid
+      "
+    />
+
+    @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
+      <div class="invalid-feedback">Email is required.</div>
+    }
+    @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
+      <div class="invalid-feedback">Enter a valid email.</div>
+    }
+  </div>
+
+  <!-- Password -->
+  <div class="mb-3">
+    <label for="password" class="form-label">Password</label>
+    <input
+      id="password"
+      type="password"
+      class="form-control"
+      formControlName="password"
+      placeholder="Create a password"
+      [class.is-invalid]="
+        registerForm.controls.password.touched && registerForm.controls.password.invalid
+      "
+    />
+
+    @if (
+      registerForm.controls.password.touched && registerForm.controls.password.hasError('required')
+    ) {
+      <div class="invalid-feedback">Password is required.</div>
+    }
+    @if (
+      registerForm.controls.password.touched && registerForm.controls.password.hasError('minlength')
+    ) {
+      <div class="invalid-feedback">Password must be at least 8 characters.</div>
+    }
+  </div>
+
+  <!-- Role -->
+  <div class="mb-4">
+    <label for="role" class="form-label">I want to join as</label>
+    <select id="role" class="form-select" formControlName="role">
+      <option value="STUDENT">Student</option>
+      <option value="INSTRUCTOR">Instructor</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100" [disabled]="isSubmitting">
+    @if (isSubmitting) {
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      Creating account...
+    } @else {
+      Create account
+    }
+  </button>
+</form>
+
+<p class="text-center mt-4 mb-0">
+  Already have an account?
+  <a routerLink="/login">Sign in</a>
+</p>

@@ -77,6 +77,7 @@ public class StudentsService(
                 UserName = user.UserName!,
                 Email = user.Email!,
                 IsActive = user.IsActive,
+                Role = user.Role,
 
                 // Profile audit
                 CreatedAt = profile.CreatedAt,

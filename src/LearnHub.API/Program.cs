@@ -120,6 +120,21 @@ builder
         }
     );
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(
+        "AngularClient",
+        policy =>
+        {
+            policy
+                .WithOrigins("http://localhost:4200")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        }
+    );
+});
+
 // Application
 var app = builder.Build();
 
@@ -136,6 +151,7 @@ app.UseSwaggerUI(options =>
 });
 
 // }
+app.UseCors("AngularClient");
 
 app.UseHttpsRedirection();
 

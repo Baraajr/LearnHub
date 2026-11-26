@@ -1,3 +1,5 @@
+using LearnHub.Data.Enums;
+
 namespace LearnHub.Services.StudentService.DTOs;
 
 public class StudentResponse
@@ -6,6 +8,7 @@ public class StudentResponse
     public string UserName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public bool IsActive { get; set; }
+    public UserRole Role { get; set; }
 
     // Student profile audit
     public DateTime CreatedAt { get; set; }

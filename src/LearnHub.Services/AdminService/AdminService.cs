@@ -4,11 +4,14 @@ using LearnHub.Repositories.UnitOfWorkRepo;
 using LearnHub.Repositories.Users;
 using LearnHub.Services.AdminService.DTOs;
 using LearnHub.Services.Exceptions;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace LearnHub.Services.AdminService;
 
-public class AdminService(IUserRepository userRepository) : IAdminService, IScopedService
+public class AdminService(IUserRepository userRepository, UserManager<User> userManager)
+    : IAdminService,
+        IScopedService
 {
     public async Task<IReadOnlyList<AdminResponse>> GetAllAsync()
     {
@@ -29,21 +32,32 @@ public class AdminService(IUserRepository userRepository) : IAdminService, IScop
     {
         var email = dto.Email.Trim().ToLowerInvariant();
 
-        var emailExists = await userRepository.GetAllAsync().AnyAsync(u => u.Email == email);
-
-        if (emailExists)
+        if (await userManager.FindByEmailAsync(email) is not null)
             throw new ConflictException("Email already exists.");
 
         var admin = new User
         {
             UserName = dto.UserName.Trim(),
             Email = email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
             Role = UserRole.ADMIN,
             IsActive = true,
         };
 
-        await userRepository.AddAsync(admin);
+        var result = await userManager.CreateAsync(admin, dto.Password);
+
+        if (!result.Succeeded)
+        {
+            var duplicate = result.Errors.Any(e =>
+                e.Code is "DuplicateEmail" or "DuplicateUserName"
+            );
+
+            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+
+            if (duplicate)
+                throw new ConflictException(errors);
+
+            throw new BadRequestException(errors);
+        }
 
         return MapToDto(admin);
     }

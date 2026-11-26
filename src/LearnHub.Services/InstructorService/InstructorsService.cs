@@ -147,6 +147,7 @@ public class InstructorsService(
                 on profile.ReviewedBy equals (Guid?)reviewer.Id
                 into reviewerGroup
             from reviewer in reviewerGroup.DefaultIfEmpty()
+            where user.Role == UserRole.INSTRUCTOR
             select new InstructorResponse
             {
                 // Account
@@ -154,6 +155,7 @@ public class InstructorsService(
                 UserName = user.UserName!,
                 Email = user.Email!,
                 IsActive = user.IsActive,
+                Role = user.Role,
 
                 // Verification
                 VerificationStatus = profile.VerificationStatus,
