@@ -1,8 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+
+const ALREADY_RETRIED = new HttpContextToken<boolean>(() => false);
 
 let isRefreshing = false;
 const refreshSubject = new BehaviorSubject<boolean | null>(null);
@@ -13,26 +15,35 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const authRequest = req.clone({ withCredentials: true });
 
-  // Don't attempt refresh for authentication endpoints.
-  const excludedEndpoints = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh'];
+  // Only skip refresh for login/register/refresh/logout so /me CAN refresh on 401
+  const excludedEndpoints = [
+    '/api/auth/login',
+    '/api/auth/register',
+    '/api/auth/refresh',
+    '/api/auth/logout',
+  ];
 
-  const shouldSkipRefresh = excludedEndpoints.some((endpoint) => req.url.includes(endpoint));
-
-  if (shouldSkipRefresh) {
+  if (excludedEndpoints.some((endpoint) => req.url.includes(endpoint))) {
     return next(authRequest);
   }
 
   return next(authRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status !== 401) {
+      const alreadyRetried = req.context.get(ALREADY_RETRIED);
+
+      if (error.status !== 401 || alreadyRetried) {
         return throwError(() => error);
       }
 
+      const retriedRequest = authRequest.clone({
+        context: req.context.set(ALREADY_RETRIED, true),
+      });
+
       if (isRefreshing) {
         return refreshSubject.pipe(
-          filter((result) => result !== null),
+          filter((result): result is boolean => result !== null),
           take(1),
-          switchMap((success) => (success ? next(authRequest) : throwError(() => error))),
+          switchMap((success) => (success ? next(retriedRequest) : throwError(() => error))),
         );
       }
 
@@ -43,13 +54,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         switchMap(() => {
           isRefreshing = false;
           refreshSubject.next(true);
-          return next(authRequest);
+          return next(retriedRequest);
         }),
         catchError((refreshError) => {
           isRefreshing = false;
           refreshSubject.next(false);
 
-          router.navigate(['/login']);
+          if (!router.url.startsWith('/login')) {
+            router.navigate(['/login']);
+          }
 
           return throwError(() => refreshError);
         }),

@@ -1,9 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, shareReplay, tap } from 'rxjs';
+import { Observable, catchError, finalize, shareReplay, tap, throwError } from 'rxjs';
 
 import { ApiMessage, AuthUser, LoginRequest, RegisterRequest } from '../models/auth.model';
-
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -14,6 +13,7 @@ export class AuthService {
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
   private currentUser$?: Observable<AuthUser>;
+  private refresh$?: Observable<ApiMessage>;
 
   register(data: RegisterRequest): Observable<ApiMessage> {
     return this.http
@@ -28,7 +28,18 @@ export class AuthService {
   }
 
   refresh(): Observable<ApiMessage> {
-    return this.http.post<ApiMessage>(`${this.apiUrl}/refresh`, {}, { withCredentials: true });
+    if (!this.refresh$) {
+      this.refresh$ = this.http
+        .post<ApiMessage>(`${this.apiUrl}/refresh`, {}, { withCredentials: true })
+        .pipe(
+          shareReplay({ bufferSize: 1, refCount: false }),
+          finalize(() => {
+            this.refresh$ = undefined;
+          }),
+        );
+    }
+
+    return this.refresh$;
   }
 
   logout(): Observable<ApiMessage> {
@@ -49,7 +60,13 @@ export class AuthService {
         .get<AuthUser>(`${this.apiUrl}/me`, {
           withCredentials: true,
         })
-        .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+        .pipe(
+          shareReplay({ bufferSize: 1, refCount: false }),
+          catchError((error) => {
+            this.currentUser$ = undefined;
+            return throwError(() => error);
+          }),
+        );
     }
 
     return this.currentUser$;

@@ -1,0 +1,21 @@
+<div
+  class="container d-flex align-items-center justify-content-center"
+  style="min-height: calc(100vh - 64px)"
+>
+  <div class="text-center">
+    <div class="display-1 fw-bold text-danger">403</div>
+
+    <h2 class="fw-semibold mb-3">Access Denied</h2>
+
+    <p class="text-secondary mb-4">
+      You don't have permission to access this page. Please contact your administrator if you
+      believe this is a mistake.
+    </p>
+
+    <div class="d-flex justify-content-center gap-2">
+      <button class="btn btn-outline-secondary" (click)="goBack()">Go Back</button>
+
+      <a routerLink="/dashboard" class="btn btn-primary"> Back to Dashboard </a>
+    </div>
+  </div>
+</div>
