@@ -5,7 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [AsyncPipe, UpperCasePipe],
+  imports: [AsyncPipe],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
