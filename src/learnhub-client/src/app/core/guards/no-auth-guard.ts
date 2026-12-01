@@ -9,7 +9,7 @@ export const noAuthGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   return authService.getCurrentUser().pipe(
-    map(() => router.createUrlTree(['/admins'])),
+    map(() => router.createUrlTree(['/dashboard'])),
     catchError(() => of(true)),
   );
 };
