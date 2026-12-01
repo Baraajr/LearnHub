@@ -10,6 +10,7 @@ export const routes: Routes = [
     component: AuthLayout,
     canActivate: [noAuthGuard],
     children: [
+      { path: '', redirectTo: 'login', pathMatch: 'full' },
       {
         path: 'login',
         loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
@@ -28,6 +29,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./layouts/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout),
     children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
@@ -63,13 +65,9 @@ export const routes: Routes = [
     ],
   },
 
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
+  // Unknown routes
   {
     path: '**',
-    redirectTo: 'login',
+    loadComponent: () => import('./features/errors/not-found/not-found').then((m) => m.NotFound),
   },
 ];
