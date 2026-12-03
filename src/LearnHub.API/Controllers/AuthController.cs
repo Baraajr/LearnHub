@@ -66,7 +66,7 @@ public class AuthController(
         {
             DeleteRefreshCookie();
             DeleteAccessCookie();
-            throw new UnauthorizedException("Refresh token is missing.");
+            return Unauthorized(new { message = "Refresh token is missing." });
         }
 
         var result = await _authService.RefreshAsync(refreshToken);
