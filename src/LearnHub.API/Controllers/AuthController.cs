@@ -126,8 +126,8 @@ public class AuthController(
         return new CookieOptions
         {
             HttpOnly = true,
-            Secure = !_environment.IsDevelopment(),
-            SameSite = SameSiteMode.Strict,
+            Secure = true,
+            SameSite = SameSiteMode.None,
             Path = path,
             Expires = expires,
         };
