@@ -17,7 +17,7 @@
     <div class="alert alert-danger">{{ errorMessage() }}</div>
   }
 
-  <!-- Students table -->
+  <!-- Students Table -->
   <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
       @if (isLoading()) {
@@ -54,9 +54,9 @@
 
                   <td>
                     @if (student.isActive) {
-                      <span class="badge bg-success-subtle text-success"> Active </span>
+                      <span class="badge bg-success-subtle text-success">Active</span>
                     } @else {
-                      <span class="badge bg-danger-subtle text-danger"> Inactive </span>
+                      <span class="badge bg-danger-subtle text-danger">Inactive</span>
                     }
                   </td>
 
@@ -112,18 +112,14 @@
         <div class="modal-header">
           <div>
             <h5 class="modal-title fw-bold">Student Details</h5>
-            <p class="text-secondary small mb-0">View account information and manage role.</p>
+            <p class="text-secondary small mb-0">View student account information.</p>
           </div>
 
           <button type="button" class="btn-close" (click)="closeDetailsModal()"></button>
         </div>
 
         <div class="modal-body">
-          @if (modalError()) {
-            <div class="alert alert-danger">{{ modalError() }}</div>
-          }
-
-          <div class="row g-3 mb-4">
+          <div class="row g-3">
             <div class="col-md-6">
               <label class="text-secondary small">Username</label>
               <p class="fw-semibold mb-0">{{ student.userName }}</p>
@@ -161,42 +157,22 @@
                 {{ student.createdBy || 'System' }}
               </p>
             </div>
-          </div>
 
-          <hr />
-
-          <form [formGroup]="roleForm" (ngSubmit)="updateRole()">
-            <label class="form-label fw-semibold">Account Role</label>
-
-            <select class="form-select" formControlName="role">
-              <option [ngValue]="UserRole.STUDENT">Student</option>
-              <option [ngValue]="UserRole.INSTRUCTOR">Instructor</option>
-            </select>
-
-            <div class="d-flex justify-content-end gap-2 mt-4">
-              <button
-                type="button"
-                class="btn btn-light"
-                [disabled]="isUpdatingRole()"
-                (click)="closeDetailsModal()"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                class="btn btn-primary"
-                [disabled]="roleForm.invalid || isUpdatingRole()"
-              >
-                @if (isUpdatingRole()) {
-                  <span class="spinner-border spinner-border-sm me-2"></span>
-                  Saving...
+            <div class="col-md-6">
+              <label class="text-secondary small">Status</label>
+              <p class="mb-0">
+                @if (student.isActive) {
+                  <span class="badge bg-success-subtle text-success">Active</span>
                 } @else {
-                  Save Changes
+                  <span class="badge bg-danger-subtle text-danger">Inactive</span>
                 }
-              </button>
+              </p>
             </div>
-          </form>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" (click)="closeDetailsModal()">Close</button>
         </div>
       </div>
     </div>

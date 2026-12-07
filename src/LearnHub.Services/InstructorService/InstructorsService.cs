@@ -80,8 +80,12 @@ public class InstructorsService(
             await instructorRepo.GetByIdAsync(userId)
             ?? throw new NotFoundException("Instructor profile not found.");
 
-        if (profile.VerificationStatus == status)
-            throw new ConflictException("Instructor already has this verification status.");
+        if (profile.VerificationStatus != InstructorVerificationStatus.PENDING)
+        {
+            throw new ConflictException(
+                "This instructor has already been reviewed. Verification status cannot be changed."
+            );
+        }
 
         var reason = status == InstructorVerificationStatus.REJECTED ? rejectionReason : null;
 

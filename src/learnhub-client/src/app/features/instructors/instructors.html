@@ -1,4 +1,5 @@
 <div class="container-fluid py-4">
+  <!-- Header -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
       <h4 class="fw-bold mb-1">Instructors</h4>
@@ -11,10 +12,12 @@
     </button>
   </div>
 
+  <!-- Error -->
   @if (errorMessage()) {
     <div class="alert alert-danger">{{ errorMessage() }}</div>
   }
 
+  <!-- Instructors Table -->
   <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
       @if (isLoading()) {
@@ -55,22 +58,22 @@
                   <td>
                     @switch (instructor.verificationStatus) {
                       @case (Status.VERIFIED) {
-                        <span class="badge bg-success-subtle text-success"> Verified </span>
+                        <span class="badge bg-success-subtle text-success">Verified</span>
                       }
                       @case (Status.REJECTED) {
-                        <span class="badge bg-danger-subtle text-danger"> Rejected </span>
+                        <span class="badge bg-danger-subtle text-danger">Rejected</span>
                       }
                       @default {
-                        <span class="badge bg-warning-subtle text-warning-emphasis"> Pending </span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>
                       }
                     }
                   </td>
 
                   <td>
                     @if (instructor.isActive) {
-                      <span class="badge bg-success-subtle text-success"> Active </span>
+                      <span class="badge bg-success-subtle text-success">Active</span>
                     } @else {
-                      <span class="badge bg-danger-subtle text-danger"> Inactive </span>
+                      <span class="badge bg-danger-subtle text-danger">Inactive</span>
                     }
                   </td>
 
@@ -81,6 +84,7 @@
                   <td class="text-end pe-4">
                     <div class="d-flex justify-content-end gap-2">
                       <button
+                        type="button"
                         class="btn btn-sm btn-outline-primary"
                         (click)="openDetails(instructor)"
                       >
@@ -89,6 +93,7 @@
                       </button>
 
                       <button
+                        type="button"
                         class="btn btn-sm"
                         [class.btn-outline-danger]="instructor.isActive"
                         [class.btn-outline-success]="!instructor.isActive"
@@ -122,11 +127,16 @@
           <div>
             <h5 class="modal-title fw-bold">Instructor Details</h5>
             <p class="text-secondary small mb-0">
-              Manage instructor verification and review history.
+              View instructor information and manage verification.
             </p>
           </div>
 
-          <button class="btn-close" [disabled]="isSaving()" (click)="closeModal()"></button>
+          <button
+            type="button"
+            class="btn-close"
+            [disabled]="isSaving()"
+            (click)="closeModal()"
+          ></button>
         </div>
 
         <div class="modal-body">
@@ -134,42 +144,71 @@
             <div class="alert alert-danger">{{ modalError() }}</div>
           }
 
+          <!-- Instructor Information -->
           <div class="row g-3 mb-4">
             <div class="col-md-6">
               <label class="text-secondary small">Username</label>
-              <p class="fw-semibold">{{ instructor.userName }}</p>
+              <p class="fw-semibold mb-0">{{ instructor.userName }}</p>
             </div>
 
             <div class="col-md-6">
               <label class="text-secondary small">Email</label>
-              <p class="fw-semibold">{{ instructor.email }}</p>
+              <p class="fw-semibold mb-0">{{ instructor.email }}</p>
             </div>
 
             <div class="col-md-6">
               <label class="text-secondary small">Role</label>
-              <p class="fw-semibold">{{ instructor.role }}</p>
+              <p class="fw-semibold mb-0">{{ instructor.role }}</p>
             </div>
 
             <div class="col-md-6">
               <label class="text-secondary small">Account Created</label>
-              <p class="fw-semibold">
+              <p class="fw-semibold mb-0">
                 {{ instructor.accountCreatedAt | date: 'medium' }}
               </p>
             </div>
 
             <div class="col-md-6">
               <label class="text-secondary small">Reviewer</label>
-              <p class="fw-semibold">
+              <p class="fw-semibold mb-0">
                 {{ instructor.reviewerName || 'Not reviewed' }}
               </p>
             </div>
 
             <div class="col-md-6">
               <label class="text-secondary small">Reviewed At</label>
-              <p class="fw-semibold">
+              <p class="fw-semibold mb-0">
                 {{
                   instructor.reviewedAt ? (instructor.reviewedAt | date: 'medium') : 'Not reviewed'
                 }}
+              </p>
+            </div>
+
+            <div class="col-md-6">
+              <label class="text-secondary small">Account Status</label>
+              <p class="mb-0">
+                @if (instructor.isActive) {
+                  <span class="badge bg-success-subtle text-success">Active</span>
+                } @else {
+                  <span class="badge bg-danger-subtle text-danger">Inactive</span>
+                }
+              </p>
+            </div>
+
+            <div class="col-md-6">
+              <label class="text-secondary small">Verification Status</label>
+              <p class="mb-0">
+                @switch (instructor.verificationStatus) {
+                  @case (Status.VERIFIED) {
+                    <span class="badge bg-success-subtle text-success">Verified</span>
+                  }
+                  @case (Status.REJECTED) {
+                    <span class="badge bg-danger-subtle text-danger">Rejected</span>
+                  }
+                  @default {
+                    <span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>
+                  }
+                }
               </p>
             </div>
           </div>
@@ -182,79 +221,67 @@
           }
 
           <hr />
-          <hr />
 
-          <h6 class="fw-bold mb-3">Account Role</h6>
-
-          <form [formGroup]="roleForm" (ngSubmit)="updateRole()">
-            <div class="mb-3">
-              <label class="form-label">Role</label>
-
-              <select class="form-select" formControlName="role">
-                <option [ngValue]="Role.STUDENT">Student</option>
-                <option [ngValue]="Role.INSTRUCTOR">Instructor</option>
-              </select>
-            </div>
-
-            <div class="d-flex justify-content-end">
-              <button
-                type="submit"
-                class="btn btn-outline-primary"
-                [disabled]="isSaving() || roleForm.invalid"
-              >
-                Change Role
-              </button>
-            </div>
-          </form>
+          <!-- Verification Management -->
           <h6 class="fw-bold mb-3">Verification Management</h6>
 
-          <form [formGroup]="statusForm" (ngSubmit)="updateStatus()">
-            <div class="mb-3">
-              <label class="form-label">Verification Status</label>
-
-              <select class="form-select" formControlName="status">
-                <option [ngValue]="Status.PENDING">Pending</option>
-                <option [ngValue]="Status.VERIFIED">Verified</option>
-                <option [ngValue]="Status.REJECTED">Rejected</option>
-              </select>
+          @if (
+            instructor.verificationStatus === Status.VERIFIED ||
+            instructor.verificationStatus === Status.REJECTED
+          ) {
+            <div class="alert alert-info">
+              <i class="bi bi-lock me-2"></i>
+              This instructor has already been reviewed. Verification status cannot be changed.
             </div>
-
-            @if (statusForm.controls.status.value === Status.REJECTED) {
+          } @else {
+            <form [formGroup]="statusForm" (ngSubmit)="updateStatus()">
               <div class="mb-3">
-                <label class="form-label">Rejection Reason</label>
+                <label class="form-label">Verification Status</label>
 
-                <textarea
-                  class="form-control"
-                  rows="3"
-                  maxlength="500"
-                  formControlName="rejectionReason"
-                  placeholder="Explain why the instructor was rejected..."
-                >
-                </textarea>
-
-                @if (
-                  statusForm.controls.rejectionReason.touched &&
-                  !statusForm.controls.rejectionReason.value?.trim()
-                ) {
-                  <small class="text-danger"> Rejection reason is required. </small>
-                }
+                <select class="form-select" formControlName="status">
+                  <option [ngValue]="Status.PENDING">Pending</option>
+                  <option [ngValue]="Status.VERIFIED">Verified</option>
+                  <option [ngValue]="Status.REJECTED">Rejected</option>
+                </select>
               </div>
-            }
 
-            <div class="d-flex justify-content-end">
-              <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
-                @if (isSaving()) {
-                  <span class="spinner-border spinner-border-sm me-2"></span>
-                  Saving...
-                } @else {
-                  Update Verification
-                }
-              </button>
-            </div>
-          </form>
+              @if (statusForm.controls.status.value === Status.REJECTED) {
+                <div class="mb-3">
+                  <label class="form-label">Rejection Reason</label>
+
+                  <textarea
+                    class="form-control"
+                    rows="3"
+                    maxlength="500"
+                    formControlName="rejectionReason"
+                    placeholder="Explain why the instructor was rejected..."
+                  ></textarea>
+
+                  @if (
+                    statusForm.controls.rejectionReason.touched &&
+                    !statusForm.controls.rejectionReason.value?.trim()
+                  ) {
+                    <small class="text-danger">Rejection reason is required.</small>
+                  }
+                </div>
+              }
+
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+                  @if (isSaving()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Saving...
+                  } @else {
+                    Update Verification
+                  }
+                </button>
+              </div>
+            </form>
+          }
 
           <hr />
 
+          <!-- Verification History -->
           <h6 class="fw-bold mb-3">Verification History</h6>
 
           @if (history().length === 0) {
