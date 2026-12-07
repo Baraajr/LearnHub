@@ -17,6 +17,8 @@
   flex: 1;
   min-width: 0;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 // ==========================================
@@ -53,19 +55,38 @@
   font-weight: 700;
   letter-spacing: -0.5px;
 }
+
+.sidebar-section-label {
+  padding: 0 12px;
+  margin-bottom: 14px;
+
+  color: #8993ad;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+// ==========================================
+// Sidebar Toggle
+// ==========================================
+
 .sidebar-toggle {
   margin-right: 16px;
   flex-shrink: 0;
+
   width: 40px;
   height: 40px;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 5px;
+
   padding: 0;
   border: 1px solid var(--border-color);
   border-radius: 8px;
+
   background: #fff;
   cursor: pointer;
 
@@ -79,16 +100,11 @@
   &:hover {
     background: var(--background);
   }
-}
 
-.sidebar-section-label {
-  padding: 0 12px;
-  margin-bottom: 14px;
-
-  color: #8993ad;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 // ==========================================
@@ -137,7 +153,6 @@
 .nav-icon {
   width: 22px;
   flex-shrink: 0;
-
   text-align: center;
   font-size: 17px;
   color: inherit;
@@ -179,12 +194,17 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .user-info strong {
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-info span {
@@ -220,11 +240,17 @@
 .profile-button {
   border: none;
   background: transparent;
+  max-width: 100%;
 }
 
 .profile-button:hover,
 .profile-button:focus {
   background-color: #f5f6fa;
+}
+
+.profile-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .profile-button strong {
@@ -259,18 +285,22 @@
 // ==========================================
 
 .page-content {
+  flex: 1;
+  min-width: 0;
   min-height: calc(100vh - 72px);
   padding: 32px;
   background-color: var(--background);
 }
 
 // ==========================================
-// Responsive
+// Tablet
 // ==========================================
 
 @media (max-width: 991.98px) {
   .sidebar {
     min-height: 100%;
+    height: 100%;
+    overflow-y: auto;
     border-right: none;
   }
 
@@ -280,12 +310,50 @@
   }
 
   .page-content {
-    padding: 24px 20px;
+    padding: 24px;
   }
 }
 
+// ==========================================
+// Mobile
+// ==========================================
+
 @media (max-width: 575.98px) {
+  .topbar {
+    height: 64px;
+    min-height: 64px;
+  }
+
+  .sidebar-toggle {
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+  }
+
+  .topbar .fw-semibold {
+    font-size: 15px;
+  }
+
+  .profile-button {
+    padding: 6px;
+  }
+
+  .profile-button .topbar-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
   .page-content {
+    min-height: calc(100vh - 64px);
     padding: 20px 16px;
+  }
+}
+@media (min-width: 768px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: flex-start;
+    overflow-y: auto;
   }
 }

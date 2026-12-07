@@ -1,6 +1,11 @@
 <div class="dashboard-layout">
   <!-- Sidebar -->
-  <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="dashboardSidebar">
+  <aside
+    class="sidebar offcanvas-md offcanvas-start"
+    tabindex="-1"
+    id="dashboardSidebar"
+    aria-label="Main navigation"
+  >
     <div class="sidebar-brand">
       <span>LearnHub</span>
     </div>
@@ -14,6 +19,7 @@
           [routerLink]="item.route"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
           data-bs-dismiss="offcanvas"
         >
           <span class="nav-icon">{{ item.icon }}</span>
@@ -39,62 +45,65 @@
 
   <!-- Main -->
   <div class="main-area">
-    <header class="navbar bg-white topbar px-4">
-      <!-- Mobile Sidebar Toggle -->
+    <header class="navbar bg-white topbar px-3 px-md-4">
+      <!-- Sidebar Toggle -->
       <button
         class="sidebar-toggle d-lg-none"
         type="button"
         data-bs-toggle="offcanvas"
         data-bs-target="#dashboardSidebar"
         aria-controls="dashboardSidebar"
-        aria-label="Toggle sidebar"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
       >
         <span></span>
         <span></span>
         <span></span>
       </button>
 
-      <!-- Brand and Profile -->
-      <div class="d-flex align-items-center justify-content-between flex-grow-1">
-        <span class="fw-semibold">LearnHub</span>
+      <!-- Navbar Brand -->
+      <span class="fw-semibold d-lg-none">LearnHub</span>
 
-        <div class="dropdown">
-          <button
-            class="btn d-flex align-items-center gap-2 profile-button"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            @if (currentUser(); as user) {
-              <div class="d-flex align-items-center gap-2">
-                <div class="topbar-avatar">
-                  {{ user.userName.charAt(0).toUpperCase() }}
-                </div>
-
-                <div class="d-none d-md-flex flex-column">
-                  <strong>{{ user.userName }}</strong>
-                  <small class="text-secondary">{{ user.email }}</small>
-                </div>
+      <div class="d-flex align-items-center justify-content-end flex-grow-1">
+        @if (currentUser(); as user) {
+          <div class="dropdown">
+            <button
+              class="btn d-flex align-items-center gap-2 profile-button"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <div class="topbar-avatar">
+                {{ user.userName.charAt(0).toUpperCase() }}
               </div>
-            }
-          </button>
 
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-            <li>
-              <a class="dropdown-item" routerLink="/profile"> My Profile </a>
-            </li>
+              <div class="d-none d-md-flex flex-column text-start">
+                <strong>{{ user.userName }}</strong>
+                <small class="text-secondary">{{ user.email }}</small>
+              </div>
 
-            <li>
-              <hr class="dropdown-divider" />
-            </li>
+              <i class="bi bi-chevron-down small"></i>
+            </button>
 
-            <li>
-              <button class="dropdown-item text-danger" type="button" (click)="onLogout()">
-                Logout
-              </button>
-            </li>
-          </ul>
-        </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+              <li>
+                <a class="dropdown-item" routerLink="/profile">
+                  <i class="bi bi-person me-2"></i>
+                  My Profile
+                </a>
+              </li>
+
+              <li><hr class="dropdown-divider" /></li>
+
+              <li>
+                <button class="dropdown-item text-danger" type="button" (click)="onLogout()">
+                  <i class="bi bi-box-arrow-right me-2"></i>
+                  Logout
+                </button>
+              </li>
+            </ul>
+          </div>
+        }
       </div>
     </header>
 
