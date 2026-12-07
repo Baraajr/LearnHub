@@ -1,1 +1,31 @@
-<p>dashboard works!</p>
+@if (userState$ | async; as state) {
+  @if (state.loading) {
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+  } @else if (state.error || !state.user) {
+    <div class="alert alert-danger">Unable to load your dashboard.</div>
+  } @else {
+    @switch (state.user.role) {
+      @case ('SUPERADMIN') {
+        <app-superadmin-dashboard />
+      }
+
+      @case ('ADMIN') {
+        <app-admin-dashboard />
+      }
+
+      @case ('STUDENT') {
+        <app-profile />
+      }
+
+      @case ('INSTRUCTOR') {
+        <app-profile />
+      }
+
+      @default {
+        <div class="alert alert-warning">Unknown user role.</div>
+      }
+    }
+  }
+}

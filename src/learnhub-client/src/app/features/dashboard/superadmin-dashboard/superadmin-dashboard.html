@@ -1,0 +1,62 @@
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Platform Overview</h3>
+      <p class="text-secondary mb-0">Monitor users and platform activity.</p>
+    </div>
+
+    <button
+      class="btn btn-outline-primary"
+      type="button"
+      (click)="loadDashboard()"
+      [disabled]="isLoading()"
+    >
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      } @else {
+        <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>
+      }
+      Refresh
+    </button>
+  </div>
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button
+        class="btn btn-sm btn-outline-danger"
+        type="button"
+        (click)="loadDashboard()"
+        [disabled]="isLoading()"
+      >
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Statistics -->
+  @if (stats().length > 0) {
+    <div class="row g-3">
+      @for (stat of stats(); track stat.title) {
+        <div class="col-12 col-sm-6 col-xl-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+              <p class="text-secondary mb-2">{{ stat.title }}</p>
+              <h2 class="fw-bold mb-2">{{ stat.value | number }}</h2>
+              <small class="text-secondary">{{ stat.description }}</small>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (isLoading()) {
+    <!-- Initial loading -->
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  }
+</div>
