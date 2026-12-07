@@ -1,3 +1,4 @@
+using System.Text;
 using LearnHub.Data.Entities;
 using LearnHub.Data.Enums;
 using LearnHub.Repositories.InstructorProfiles;
@@ -10,6 +11,7 @@ using LearnHub.Services.InstructorService;
 using LearnHub.Services.Options;
 using LearnHub.Services.StudentService;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 
 namespace LearnHub.Services.AuthService;
@@ -208,5 +210,49 @@ public class AuthService(
             AccessToken = tokenService.GenerateAccessToken(user),
             RefreshToken = refreshToken,
         };
+    }
+
+    public async Task SetPasswordAsync(SetPasswordInput request)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user is null || !user.IsActive)
+            throw new BadRequestException("Invalid or expired password setup link.");
+
+        string decodedToken;
+
+        try
+        {
+            decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(request.Token));
+        }
+        catch (FormatException)
+        {
+            throw new BadRequestException("Invalid or expired password setup link.");
+        }
+
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            var result = await userManager.ResetPasswordAsync(
+                user,
+                decodedToken,
+                request.NewPassword
+            );
+
+            if (!result.Succeeded)
+            {
+                var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+                throw new BadRequestException(errors);
+            }
+
+            // Invalidate existing sessions.
+            user.TokenVersion++;
+
+            await tokenService.RevokeAllRefreshTokensAsync(user.Id);
+            await userRepository.UpdateAsync(user);
+
+            return true;
+        });
     }
 }

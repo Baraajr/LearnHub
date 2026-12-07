@@ -75,4 +75,8 @@ export class AuthService {
   invalidateCurrentUser(): void {
     this.currentUser$ = undefined;
   }
+
+  setPassword(input: { email: string; token: string; newPassword: string }): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/set-password`, input);
+  }
 }

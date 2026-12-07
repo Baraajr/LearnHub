@@ -4,6 +4,7 @@ using LearnHub.Data.Entities;
 using LearnHub.Repositories;
 using LearnHub.Services.AuthService;
 using LearnHub.Services.Options;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,14 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
+        services
+            .AddIdentityCore<User>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<LearnHubDbContext>()
+            .AddDefaultTokenProviders();
+
         services.AddRepositories(configuration);
         services
             .AddIdentityCore<User>(options =>
@@ -43,6 +52,17 @@ public static class DependencyInjection
             .Validate(
                 o => o.RefreshTokenLifetimeDays > 0,
                 "Refresh token expiration must be greater than zero."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<FrontendOptions>()
+            .Bind(configuration.GetSection(FrontendOptions.SectionName))
+            .Validate(
+                options =>
+                    Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)
+                    && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps),
+                "Frontend BaseUrl must be a valid HTTP or HTTPS URL."
             )
             .ValidateOnStart();
 

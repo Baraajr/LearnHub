@@ -78,11 +78,7 @@
                       (click)="toggleStatus(admin)"
                     >
                       @if (updatingId() === admin.id) {
-                        <span
-                          class="spinner-border spinner-border-sm me-1"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
+                        <span class="spinner-border spinner-border-sm me-1"></span>
                         Updating...
                       } @else {
                         {{ admin.isActive ? 'Deactivate' : 'Activate' }}
@@ -97,6 +93,8 @@
       }
     </div>
   </div>
+
+  <!-- Create Admin Modal -->
   @if (showCreateModal()) {
     <div
       class="modal fade show d-block"
@@ -107,7 +105,6 @@
     >
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-          <!-- Header -->
           <div class="modal-header">
             <div>
               <h5 class="modal-title fw-bold" id="createAdminTitle">Add Administrator</h5>
@@ -123,7 +120,6 @@
             ></button>
           </div>
 
-          <!-- Form -->
           <form [formGroup]="adminForm" (ngSubmit)="createAdmin()">
             <div class="modal-body">
               @if (createError()) {
@@ -131,28 +127,6 @@
                   {{ createError() }}
                 </div>
               }
-
-              <!-- Username -->
-              <div class="mb-3">
-                <label for="userName" class="form-label">Username</label>
-                <input
-                  id="userName"
-                  type="text"
-                  class="form-control"
-                  formControlName="userName"
-                  placeholder="Enter username"
-                  [class.is-invalid]="
-                    adminForm.controls.userName.touched && adminForm.controls.userName.invalid
-                  "
-                />
-
-                @if (
-                  adminForm.controls.userName.hasError('required') &&
-                  adminForm.controls.userName.touched
-                ) {
-                  <div class="invalid-feedback">Username is required.</div>
-                }
-              </div>
 
               <!-- Email -->
               <div class="mb-3">
@@ -177,31 +151,12 @@
                 }
               </div>
 
-              <!-- Password -->
-              <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input
-                  id="password"
-                  type="password"
-                  class="form-control"
-                  formControlName="password"
-                  placeholder="Minimum 8 characters"
-                  [class.is-invalid]="
-                    adminForm.controls.password.touched && adminForm.controls.password.invalid
-                  "
-                />
-
-                @if (adminForm.controls.password.touched) {
-                  @if (adminForm.controls.password.hasError('required')) {
-                    <div class="invalid-feedback">Password is required.</div>
-                  } @else if (adminForm.controls.password.hasError('minlength')) {
-                    <div class="invalid-feedback">Password must be at least 8 characters.</div>
-                  }
-                }
+              <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                The administrator will receive a password setup link after creation.
               </div>
             </div>
 
-            <!-- Footer -->
             <div class="modal-footer">
               <button
                 type="button"
@@ -222,6 +177,64 @@
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+
+  <!-- Password Setup URL Modal -->
+  @if (setPasswordUrl(); as url) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="passwordSetupTitle"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="passwordSetupTitle">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              Administrator Created
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Close"
+              (click)="closePasswordModal()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <p class="text-secondary">
+              Share this link with the administrator so they can set their password.
+            </p>
+
+            <label for="setupUrl" class="form-label fw-semibold"> Password Setup URL </label>
+
+            <div class="input-group">
+              <input id="setupUrl" type="text" class="form-control" [value]="url" readonly />
+
+              <button type="button" class="btn btn-outline-primary" (click)="copySetPasswordUrl()">
+                <i class="bi bi-copy me-1"></i>
+                {{ copySuccess() ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+
+            <small class="text-secondary d-block mt-2">
+              Keep this link secure. It allows the recipient to set their account password.
+            </small>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" (click)="closePasswordModal()">
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

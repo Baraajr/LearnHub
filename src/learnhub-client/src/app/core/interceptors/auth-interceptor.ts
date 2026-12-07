@@ -11,11 +11,9 @@ const refreshSubject = new BehaviorSubject<boolean | null>(null);
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
-  const router = inject(Router);
 
   const authRequest = req.clone({ withCredentials: true });
 
-  // Only skip refresh for login/register/refresh/logout so /me CAN refresh on 401
   const excludedEndpoints = [
     '/api/auth/login',
     '/api/auth/register',
@@ -59,12 +57,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         catchError((refreshError) => {
           isRefreshing = false;
           refreshSubject.next(false);
-
-          if (!router.url.startsWith('/login')) {
-            router.navigate(['/login']);
-          }
-
-          return throwError(() => refreshError);
+          return throwError(() => refreshError); // no navigation here
         }),
       );
     }),

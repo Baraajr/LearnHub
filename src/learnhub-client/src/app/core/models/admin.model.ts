@@ -9,14 +9,13 @@ export interface Admin {
 
   updatedAt: string | null;
   updatedBy: string | null;
+  setPasswordUrl: string | null;
 
   role: UserRole;
 }
 
 export interface CreateAdminInput {
-  userName: string;
   email: string;
-  password: string;
 }
 
 export enum UserRole {

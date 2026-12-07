@@ -18,7 +18,6 @@ public class AuthController(
     IOptions<JwtOptions> jwtOptions
 ) : ControllerBase
 {
-    private readonly IAuthService _authService = authService;
     private readonly IWebHostEnvironment _environment = environment;
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
 
@@ -27,7 +26,7 @@ public class AuthController(
     {
         if (User.Identity?.IsAuthenticated == true)
             throw new ForbiddenException("You are already logged in.");
-        var result = await _authService.RegisterAsync(request);
+        var result = await authService.RegisterAsync(request);
 
         if (result.AccessToken is not null && result.RefreshToken is not null)
         {
@@ -48,7 +47,7 @@ public class AuthController(
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginInput request)
     {
-        var result = await _authService.LoginAsync(request);
+        var result = await authService.LoginAsync(request);
 
         SetAccessCookie(result.AccessToken);
         SetRefreshCookie(result.RefreshToken);
@@ -69,7 +68,7 @@ public class AuthController(
             return Unauthorized(new { message = "Refresh token is missing." });
         }
 
-        var result = await _authService.RefreshAsync(refreshToken);
+        var result = await authService.RefreshAsync(refreshToken);
 
         SetAccessCookie(result.AccessToken);
         SetRefreshCookie(result.RefreshToken);
@@ -85,7 +84,7 @@ public class AuthController(
             && !string.IsNullOrWhiteSpace(refreshToken)
         )
         {
-            await _authService.LogoutAsync(refreshToken);
+            await authService.LogoutAsync(refreshToken);
         }
 
         DeleteRefreshCookie();
@@ -103,7 +102,7 @@ public class AuthController(
         if (!Guid.TryParse(userIdClaim, out var userId))
             throw new UnauthorizedException("Invalid user identity.");
 
-        await _authService.LogoutAllAsync(userId);
+        await authService.LogoutAllAsync(userId);
 
         DeleteAccessCookie();
         DeleteRefreshCookie();
@@ -119,6 +118,14 @@ public class AuthController(
             HttpContext.Items["User"] as User
             ?? throw new UnauthorizedException("Please login first");
         return Ok(MapToDto(user));
+    }
+
+    [HttpPost("set-password")]
+    public async Task<IActionResult> SetPassword(SetPasswordInput request)
+    {
+        await authService.SetPasswordAsync(request);
+
+        return Ok(new { message = "Password set successfully." });
     }
 
     private CookieOptions CreateCookieOptions(string path, DateTimeOffset? expires = null)

@@ -5,6 +5,7 @@ import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { roleGuard } from './core/guards/role-guard';
 
 export const routes: Routes = [
+  // Authentication pages
   {
     path: '',
     component: AuthLayout,
@@ -14,6 +15,13 @@ export const routes: Routes = [
       {
         path: 'login',
         loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+      },
+      {
+        path: 'set-password',
+        canActivate: [noAuthGuard],
+
+        loadComponent: () =>
+          import('./features/auth/set-password/set-password').then((m) => m.SetPassword),
       },
       {
         path: 'register',

@@ -1,18 +1,27 @@
+using System.Security.Cryptography;
+using System.Text;
 using LearnHub.Data.Entities;
 using LearnHub.Data.Enums;
 using LearnHub.Repositories.UnitOfWorkRepo;
 using LearnHub.Repositories.Users;
 using LearnHub.Services.AdminService.DTOs;
 using LearnHub.Services.Exceptions;
+using LearnHub.Services.Options;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace LearnHub.Services.AdminService;
 
-public class AdminService(IUserRepository userRepository, UserManager<User> userManager)
-    : IAdminService,
-        IScopedService
+public class AdminService(
+    IUserRepository userRepository,
+    UserManager<User> userManager,
+    IOptions<FrontendOptions> frontendOptions
+) : IAdminService, IScopedService
 {
+    private readonly string _frontendBaseUrl = frontendOptions.Value.BaseUrl.TrimEnd('/');
+
     public async Task<IReadOnlyList<AdminResponse>> GetAllAsync()
     {
         var admins = await userRepository
@@ -20,7 +29,7 @@ public class AdminService(IUserRepository userRepository, UserManager<User> user
             .Where(u => u.Role == UserRole.ADMIN)
             .ToListAsync();
 
-        return admins.Select(MapToDto).ToList();
+        return admins.Select(user => MapToDto(user)).ToList();
     }
 
     public async Task<AdminResponse> GetByIdAsync(Guid id)
@@ -37,13 +46,15 @@ public class AdminService(IUserRepository userRepository, UserManager<User> user
 
         var admin = new User
         {
-            UserName = dto.UserName.Trim(),
+            UserName = $"{email.Split('@')[0]}-admin",
             Email = email,
             Role = UserRole.ADMIN,
             IsActive = true,
         };
 
-        var result = await userManager.CreateAsync(admin, dto.Password);
+        var temporaryPassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+        var result = await userManager.CreateAsync(admin, temporaryPassword);
 
         if (!result.Succeeded)
         {
@@ -59,7 +70,24 @@ public class AdminService(IUserRepository userRepository, UserManager<User> user
             throw new BadRequestException(errors);
         }
 
-        return MapToDto(admin);
+        try
+        {
+            var token = await userManager.GeneratePasswordResetTokenAsync(admin);
+
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+            var setPasswordUrl = QueryHelpers.AddQueryString(
+                $"{_frontendBaseUrl}/set-password",
+                new Dictionary<string, string?> { ["email"] = email, ["token"] = encodedToken }
+            );
+
+            return MapToDto(admin, setPasswordUrl);
+        }
+        catch
+        {
+            await userManager.DeleteAsync(admin);
+            throw;
+        }
     }
 
     public async Task DeactivateAsync(Guid id)
@@ -103,7 +131,7 @@ public class AdminService(IUserRepository userRepository, UserManager<User> user
         return user;
     }
 
-    private static AdminResponse MapToDto(User user)
+    private static AdminResponse MapToDto(User user, string? setPasswordUrl = null)
     {
         return new AdminResponse
         {
@@ -116,6 +144,7 @@ public class AdminService(IUserRepository userRepository, UserManager<User> user
             CreatedBy = user.CreatedBy,
             UpdatedAt = user.UpdatedAt,
             UpdatedBy = user.UpdatedBy,
+            SetPasswordUrl = setPasswordUrl,
         };
     }
 }

@@ -16,4 +16,5 @@ public class AdminResponse
     public string? UpdatedBy { get; set; }
 
     public UserRole Role { get; set; }
+    public string? SetPasswordUrl { get; set; }
 }

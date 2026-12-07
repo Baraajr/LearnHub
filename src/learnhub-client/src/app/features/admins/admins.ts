@@ -24,10 +24,12 @@ export class Admins implements OnInit {
   isCreating = signal(false);
   createError = signal('');
 
+  // Password setup URL modal
+  setPasswordUrl = signal<string | null>(null);
+  copySuccess = signal(false);
+
   adminForm = this.fb.nonNullable.group({
-    userName: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   ngOnInit(): void {
@@ -76,15 +78,36 @@ export class Admins implements OnInit {
     this.adminService.create(this.adminForm.getRawValue()).subscribe({
       next: (admin) => {
         this.admins.update((list) => [admin, ...list]);
+
         this.isCreating.set(false);
         this.showCreateModal.set(false);
         this.adminForm.reset();
+
+        this.copySuccess.set(false);
+        this.setPasswordUrl.set(admin.setPasswordUrl);
       },
       error: (err) => {
         this.createError.set(err.error?.message ?? 'Failed to create administrator.');
         this.isCreating.set(false);
       },
     });
+  }
+
+  async copySetPasswordUrl(): Promise<void> {
+    const url = this.setPasswordUrl();
+    if (!url) return;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.copySuccess.set(true);
+    } catch {
+      this.errorMessage.set('Failed to copy password setup URL.');
+    }
+  }
+
+  closePasswordModal(): void {
+    this.setPasswordUrl.set(null);
+    this.copySuccess.set(false);
   }
 
   toggleStatus(admin: Admin): void {
