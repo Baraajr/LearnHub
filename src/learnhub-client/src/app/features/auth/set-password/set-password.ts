@@ -7,7 +7,7 @@ import {
   ValidationErrors,
   ValidatorFn,
 } from '@angular/forms';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -28,20 +28,26 @@ export class SetPassword implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
 
   email = '';
   token = '';
 
   isSubmitting = signal(false);
   isSuccess = signal(false);
-  errorMessage = signal('');
+  errorMessages = signal<string[]>([]);
   showPassword = signal(false);
   showConfirmPassword = signal(false);
 
   form = this.fb.nonNullable.group(
     {
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
+      newPassword: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$/),
+        ],
+      ],
       confirmPassword: ['', Validators.required],
     },
     { validators: passwordMatchValidator },
@@ -53,7 +59,7 @@ export class SetPassword implements OnInit {
       this.token = params.get('token') ?? '';
 
       if (!this.email || !this.token) {
-        this.errorMessage.set('Invalid password setup link.');
+        this.errorMessages.set(['Invalid password setup link.']);
       }
     });
   }
@@ -65,7 +71,7 @@ export class SetPassword implements OnInit {
     }
 
     this.isSubmitting.set(true);
-    this.errorMessage.set('');
+    this.errorMessages.set([]);
 
     const { newPassword } = this.form.getRawValue();
 
@@ -83,8 +89,16 @@ export class SetPassword implements OnInit {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set(
-            err.error?.message ?? 'Unable to set password. The link may have expired.',
+
+          const message = err.error?.message;
+
+          this.errorMessages.set(
+            typeof message === 'string'
+              ? message
+                  .split(';')
+                  .map((e: string) => e.trim())
+                  .filter(Boolean)
+              : ['Unable to set password. The link may have expired.'],
           );
         },
       });
